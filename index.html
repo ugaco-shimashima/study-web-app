@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>おべんきょう アプリ</title>
+<link rel="apple-touch-icon" href="norimono_sansu/icon.png">
+<link rel="icon" href="norimono_sansu/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eaf6ff,#141a33);--panel:light-dark(#ffffff,#222b4d);--ink:light-dark(#1d2340,#eef1fb)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.6 "M PLUS Rounded 1c",sans-serif}
+main{max-width:720px;margin:0 auto;padding:28px 18px 40px}
+h1{font-size:clamp(28px,6vw,40px);font-weight:800;margin:0 0 6px}
+p{margin:0 0 18px}
+.apps{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+a.app{display:flex;align-items:center;gap:16px;padding:16px;border-radius:22px;background:var(--panel);color:inherit;text-decoration:none;box-shadow:0 4px 0 color-mix(in srgb,var(--ink) 18%,transparent);min-height:110px}
+a.app:focus-visible{outline:4px solid #2f6fe4;outline-offset:3px}
+a.app img{width:76px;height:76px;border-radius:18px;flex:none}
+a.app b{display:block;font-size:22px;font-weight:800;line-height:1.3}
+a.app span{font-size:15px;opacity:.8}
+.note{margin-top:26px;font-size:14px;opacity:.8}
+</style>
+</head>
+<body>
+<main>
+  <h1>おべんきょう アプリ</h1>
+  <p>あそびたい アプリを えらんでね。</p>
+  <div class="apps">
+    <a class="app" href="norimono_sansu/"><img src="norimono_sansu/icon.png" alt=""><div><b>のりもの さんすう</b><span>でんしゃと バスで たしざん・ひきざん</span></div></a>
+    <a class="app" href="eki_kanji/"><img src="eki_kanji/icon.png" alt=""><div><b>えきの かんじ</b><span>IRいしかわ鉄道の えきの なまえを かこう</span></div></a>
+  </div>
+  <p class="note">おうちの人へ：iPad では、それぞれの アプリを ひらいてから Safari の きょうゆうボタン →「ホーム画面に追加」で つかうと、スタンプなどの きろくが きえにくくなります。</p>
+</main>
+</body>
+</html>

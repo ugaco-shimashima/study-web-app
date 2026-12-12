@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IRいしかわ鉄道 えきの かんじ</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="えきの かんじ">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Maru+Gothic:wght@500;700&family=Klee+One:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE 子ども向け。やさしく、まちがえても責めない。書けたら電車が次の駅へ走る
+   IDEA ホームの駅名標に、自分で駅名の漢字を書きこむ。駅スタンプを集めながら終点まで乗っていく
+   PICTURE 大きな駅名標。漢字の場所が空いたマス。○のあとは駅スタンプと、線路を走る電車
+   COLOUR 空色の地、駅名標は白、帯は路線の青、こたえとスタンプは朱色
+   TYPE M PLUS Rounded 1c 800 + Zen Maru Gothic、お手本とスタンプの字は Klee One */
+:root{--bg:#dcefff;--ink:#1d2340;--panel:#fff;--soft:#f1f5fb;--blue:#1479c0;--blued:#0d5690;--red:#e5383b;--ok:#1f9d55;--gold:#f2b705}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:500 17px/1.55 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
+.wrap{max-width:900px;margin:0 auto;padding:16px max(3vw,14px) 32px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+h1{font:800 clamp(24px,5vw,36px)/1.15 "M PLUS Rounded 1c",sans-serif;margin:0}
+h1 small{display:block;font-size:.48em;font-weight:500;opacity:.75}
+.pill{min-height:44px;border:0;border-radius:999px;padding:6px 18px;background:var(--panel);font-weight:700;box-shadow:0 2px 0 #0002}
+.card{background:var(--panel);border-radius:22px;padding:18px;box-shadow:0 3px 0 #0001;margin-top:16px}
+h2{font:800 20px "M PLUS Rounded 1c";margin:0 0 10px}
+h3{font:800 16px "M PLUS Rounded 1c";margin:14px 0 6px}
+
+/* 写真 */
+.photo{margin:16px 0 0;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 3px 0 #0001}
+.photo img{display:block;width:100%;aspect-ratio:16/7;object-fit:cover}
+.photo figcaption{padding:8px 14px;font-size:13px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.photo figcaption b{font-size:15px}
+.photo a{color:inherit}
+.photo.small img{aspect-ratio:16/6}
+
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.choice{border:3px solid transparent;background:var(--soft);border-radius:18px;padding:10px 14px;text-align:left;min-height:64px}
+.choice b{display:block;font:800 18px "M PLUS Rounded 1c"}
+.choice span{font-size:13px;opacity:.75;display:block;line-height:1.35}
+.choice[aria-pressed=true]{border-color:var(--blue);background:#e3edff}
+.choice:disabled{opacity:.4;cursor:default}
+.choice.lv1 b::before{content:"●";color:var(--ok);margin-right:4px}
+.choice.lv2 b::before{content:"■";color:var(--blue);margin-right:4px}
+.choice.lv3 b::before{content:"◆";color:var(--red);margin-right:4px}
+.opts{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.seg{display:flex;gap:6px;background:#0000000d;padding:5px;border-radius:16px;flex-wrap:wrap;margin-top:12px;width:fit-content;max-width:100%}
+.seg button{border:0;background:transparent;border-radius:12px;padding:6px 14px;min-height:42px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--panel);box-shadow:0 2px 0 #0002}
+.go{display:block;width:100%;margin-top:18px;min-height:60px;border:0;border-radius:18px;background:var(--blue);color:#fff;font:800 22px "M PLUS Rounded 1c";box-shadow:0 4px 0 var(--blued)}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--blued)}
+.go.gray{background:#8a93ab;box-shadow:0 4px 0 #626a80}
+
+/* 路線図 */
+.route{display:flex;overflow-x:auto;padding:8px 2px 4px;gap:0;scrollbar-width:thin}
+.route div{flex:none;width:44px;text-align:center;position:relative;font-size:12px;line-height:1.15}
+.route div::before{content:"";position:absolute;left:0;right:0;top:9px;height:6px;background:var(--blue)}
+.route div:first-child::before{left:50%}.route div:last-child::before{right:50%}
+.route i{position:relative;display:block;width:22px;height:22px;margin:0 auto 4px;border-radius:50%;background:#fff;border:4px solid var(--blue)}
+.route .on i{background:var(--gold)}
+.route .done i{background:var(--ok);border-color:var(--ok)}
+.route span{writing-mode:vertical-rl;display:inline-block;height:6.4em;text-align:start}
+
+/* スタンプちょう */
+.book{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.slot{text-align:center;font-size:12px;line-height:1.3}
+.slot .st{aspect-ratio:1;display:grid;place-items:center;border-radius:50%;border:3px dashed #c9d3e4;color:#8a93ab;font-weight:700;padding:6px}
+.slot .st svg{width:100%;height:100%;transform:rotate(-8deg)}
+.slot.got .st{border:0;padding:0}
+.seen{margin-top:4px;border:0;border-radius:999px;min-height:32px;padding:2px 8px;font-size:12px;font-weight:700;background:var(--soft);width:100%}
+.seen[aria-pressed=true]{background:#fff1c2;color:#8a5a00}
+.count{font:800 16px "M PLUS Rounded 1c";color:var(--red)}
+
+/* 駅名標 */
+.meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700}
+.sign{background:#fff;border:4px solid #b9c2d3;border-radius:10px;overflow:hidden;box-shadow:0 8px 0 #9aa6bd, 0 12px 18px #0002}
+.sign .top{display:flex;justify-content:space-between;align-items:center;padding:8px 12px 0;font-size:13px;font-weight:700}
+.sign .top em{font-style:normal;background:var(--blue);color:#fff;border-radius:6px;padding:0 8px}
+.sign .top em.boss{background:var(--red);margin-left:6px}
+.sign .yomi{text-align:center;font:800 clamp(22px,5.5vw,32px)/1.2 "M PLUS Rounded 1c";letter-spacing:.12em;margin-top:4px}
+#cells{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 12px 4px}
+body.playing{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+.cell{background:#fbfcff;border:3px solid #39415e;border-radius:4px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.cell canvas{display:block;width:100%;height:100%;touch-action:none}
+.sign .roma{text-align:center;font-weight:700;letter-spacing:.06em;opacity:.7;margin-bottom:10px}
+.sign .bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:var(--blue);color:#fff;min-height:46px;padding:4px 10px;font-weight:700;gap:6px}
+.sign .bar .prev{text-align:left}.sign .bar .next{text-align:right}
+.sign .bar .mid{width:22px;height:22px;border-radius:50%;background:#fff;border:5px solid var(--gold)}
+.posts{display:flex;justify-content:space-around;height:18px}
+.posts i{width:12px;background:#9aa6bd}
+
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.tools button{border:0;border-radius:14px;min-height:50px;padding:6px 16px;background:var(--soft);font-weight:700;box-shadow:0 2px 0 #0002}
+.tools .answer{background:#ffe066}
+#judge{margin-top:16px;text-align:center}
+#judge .ans{font:600 clamp(40px,11vw,68px)/1.2 "Klee One","UD デジタル 教科書体 N-R",serif;color:var(--red)}
+#judge .ask{font-weight:700;margin:4px 0 10px}
+#judge .btns{display:flex;gap:12px;justify-content:center}
+#judge .btns button{flex:1;max-width:220px;min-height:64px;border:0;border-radius:18px;font:800 21px "M PLUS Rounded 1c";color:#fff}
+.okb{background:var(--ok);box-shadow:0 4px 0 #157040}
+.ngb{background:#8a93ab;box-shadow:0 4px 0 #626a80}
+
+/* ○△のあとの まど（スタンプ・ひとこと・電車） */
+#ov{position:fixed;inset:0;background:#1d234099;display:grid;place-items:center;padding:10px;z-index:10}
+.ovcard{background:#fff;border-radius:24px;padding:18px;width:min(520px,100%);max-height:calc(100dvh - 20px);overflow:auto;text-align:center}
+.ovstamp{width:130px;height:130px;margin:0 auto;animation:pon .45s cubic-bezier(.3,1.6,.5,1)}
+.ovstamp svg{width:100%;height:100%;transform:rotate(-10deg)}
+@keyframes pon{from{transform:scale(2.2);opacity:0}to{transform:scale(1);opacity:1}}
+.oops{font:800 64px/1 "M PLUS Rounded 1c";color:#8a93ab;margin:6px 0}
+.praise{font:800 clamp(22px,5vw,30px)/1.25 "M PLUS Rounded 1c";margin:8px 0 2px;color:var(--red)}
+.praise.soft{color:var(--ink)}
+.newst{display:inline-block;font-weight:700;font-size:14px;background:#fff1c2;border-radius:999px;padding:2px 12px;margin-top:4px}
+.trivia{background:var(--soft);border-radius:14px;padding:10px 14px;margin:12px 0 0;text-align:left;font-size:16px}
+.trivia b{color:var(--blue)}
+.ovcard .go{margin-top:14px}
+.track{position:relative;height:96px;margin:8px 0 4px}
+.track .rail{position:absolute;left:0;right:0;bottom:20px;height:8px;background:repeating-linear-gradient(90deg,#6b7280 0 6px,transparent 6px 14px),#c9b38f;border-radius:4px}
+.track .rail::before{content:"";position:absolute;left:0;right:0;top:-3px;height:3px;background:#6b7280}
+.track .from,.track .to{position:absolute;bottom:-6px;font-weight:700;font-size:14px}
+.track .from{left:0}.track .to{right:0}
+.tr{position:absolute;left:0;bottom:26px;width:132px;transition:left 1.6s cubic-bezier(.55,0,.35,1)}
+.tr svg{display:block;width:100%}
+.track.run .tr{left:calc(100% - 132px)}
+.nexttxt{font:800 22px "M PLUS Rounded 1c";margin:4px 0}
+@media (prefers-reduced-motion:reduce){.tr{transition:none}.ovstamp{animation:none}}
+
+/* しゅうてん */
+.end{text-align:center}
+.end .big{font:800 clamp(40px,10vw,64px)/1.1 "M PLUS Rounded 1c";margin:4px 0;color:var(--red)}
+.end .train{width:min(300px,80%);margin:6px auto 0}
+.perfect{display:inline-block;background:var(--gold);color:#5a3d00;font:800 20px "M PLUS Rounded 1c";border-radius:999px;padding:4px 18px;margin-top:6px}
+.got{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
+.got svg{width:72px;height:72px}
+.list{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;justify-content:center}
+.list span{background:var(--soft);border-radius:10px;padding:4px 10px}
+.list ruby{font:600 22px "Klee One",serif}
+.list rt{font:500 11px "Zen Maru Gothic",sans-serif}
+.note{font-size:14px;opacity:.7;margin:10px 0 0}
+.snd{border:0;border-radius:999px;min-height:42px;padding:4px 14px;background:var(--soft);font-weight:700;margin-top:12px}
+.quit{display:none;border:0;border-radius:999px;background:var(--soft);font-weight:700;min-height:36px;padding:2px 14px}
+
+/* スマホ横向き：ヘッダーと路線図をしまい、左に駅名標、右にボタン */
+@media (orientation:landscape) and (max-height:540px){
+  .wrap{max-width:none;padding:6px max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left))}
+  body.playing header,body.playing .routecard{display:none}
+  .play{margin:0;padding:6px 8px;display:grid;grid-template-columns:minmax(130px,160px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:4px 10px;height:calc(100dvh - 14px);border-radius:16px}
+  .signbox{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;justify-content:center}
+  .play .meta{grid-column:1;grid-row:1;margin:0;gap:4px 8px;flex-wrap:wrap;font-size:14px;line-height:1.3}
+  .quit{display:inline-block;min-height:32px;padding:2px 10px;margin-left:auto}
+  .sign{position:relative;border-width:3px;box-shadow:0 4px 0 #9aa6bd}
+  .sign .top{position:absolute;top:5px;left:8px;right:8px;padding:0;font-size:12px}
+  .sign .yomi{font-size:21px;margin-top:0;line-height:1.15}
+  #cells{margin:2px 8px 3px}
+  .sign .roma,.posts{display:none}
+  .sign .bar{min-height:26px;padding:1px 10px;font-size:14px}
+  .sign .bar .mid{width:16px;height:16px;border-width:4px}
+  .side{grid-column:1;grid-row:2;display:flex;flex-direction:column;justify-content:center;overflow:auto}
+  .tools{flex-direction:column;margin:0;flex-wrap:nowrap;gap:6px}
+  .tools button{min-height:44px;padding:4px 6px;font-size:15px}
+  #judge{margin:0}
+  #judge .ans{font-size:clamp(26px,5vw,36px)}
+  #judge .ask{font-size:14px}
+  #judge .btns{flex-direction:column;gap:10px}
+  #judge .btns button{max-width:none;min-height:48px;font-size:18px}
+  .photo img{aspect-ratio:16/5}
+  /* まどは 横にならべる */
+  .ovcard{width:min(720px,100%);padding:12px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center;text-align:left}
+  .ovcard > *{grid-column:2}
+  .ovcard .ovtop{grid-column:1;grid-row:1/6}
+  .ovstamp{width:110px;height:110px}
+  .praise{margin-top:0}
+  .trivia{margin-top:6px;font-size:15px}
+  .ovcard .go{margin-top:8px;min-height:52px}
+  .ovcard.riding{display:block;text-align:center}
+}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>えきの かんじ れんしゅう<small>IRいしかわ鉄道線（大聖寺〜倶利伽羅）</small></h1>
+  <button class="pill" id="homeBtn" hidden>もどる</button>
+</header>
+
+<section id="setup">
+  <figure class="photo" id="heroPhoto"></figure>
+  <div class="card">
+    <h2>どこを れんしゅうする？</h2>
+    <div class="choices" id="cats"></div>
+    <div class="opts">
+      <div class="seg" id="orderSeg">
+        <button data-v="line" aria-pressed="true">でんしゃの じゅんばん</button>
+        <button data-v="rand" aria-pressed="false">バラバラ</button>
+      </div>
+      <div class="seg" id="modeSeg">
+        <button data-v="trace" aria-pressed="false">なぞる（お手本あり）</button>
+        <button data-v="write" aria-pressed="true">かく（お手本なし）</button>
+      </div>
+    </div>
+    <button class="go" id="startBtn">しゅっぱつ！</button>
+    <button class="snd" id="sndBtn"></button>
+  </div>
+  <div class="card">
+    <h2>えきスタンプちょう <span class="count" id="bookCount"></span></h2>
+    <div class="book" id="book"></div>
+    <p class="note">○が つくと その えきの スタンプが もらえるよ。ほんものの えきで かんばんを みつけたら「ほんもの みた」を おしてね。きろくは この ブラウザに のこります。</p>
+  </div>
+  <div class="card">
+    <h2>IRいしかわ鉄道の えき（19えき）</h2>
+    <div class="route" id="routeMap"></div>
+  </div>
+</section>
+
+<section id="quiz" hidden>
+  <div class="card play">
+    <div class="meta"><span id="progress"></span><span id="scoreNow"></span><button class="quit" id="quitBtn">やめる</button></div>
+    <div class="signbox">
+      <div class="sign">
+        <div class="top"><span><em>IRいしかわ鉄道線</em><em class="boss" id="bossTag" hidden>ボスえき</em></span><span id="dirNote"></span></div>
+        <div class="yomi" id="yomi"></div>
+        <div id="cells"></div>
+        <div class="roma" id="roma"></div>
+        <div class="bar"><span class="prev" id="prevSt"></span><span class="mid"></span><span class="next" id="nextSt"></span></div>
+      </div>
+      <div class="posts"><i></i><i></i></div>
+    </div>
+    <div class="side">
+      <div class="tools" id="tools">
+        <button id="undoBtn">↶ 1かく もどす</button>
+        <button id="clearBtn">ぜんぶ けす</button>
+        <button id="hintBtn">お手本を みる</button>
+        <button class="answer" id="answerBtn">こたえあわせ</button>
+      </div>
+      <div id="judge" hidden>
+        <div class="ans" id="ansText"></div>
+        <div class="ask">お手本と くらべて、かけたかな？</div>
+        <div class="btns">
+          <button class="okb" id="okBtn">○ かけた！</button>
+          <button class="ngb" id="ngBtn">△ もういちど</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card routecard"><div class="route" id="routeQuiz"></div></div>
+</section>
+
+<section id="result" hidden>
+  <div class="card end">
+    <div class="big">しゅうてん！</div>
+    <div id="endMsg"></div>
+    <div class="train" id="endTrain"></div>
+    <div id="perfect" class="perfect" hidden>ぜんぶ ○！ パーフェクト</div>
+    <h3 id="scoreLine"></h3>
+    <div id="gotBox"><h3>こんかい もらった スタンプ</h3><div class="got" id="gotList"></div></div>
+    <div id="wrongBox"><h3>もういちど れんしゅうしよう</h3><div class="list" id="wrongList"></div></div>
+    <button class="go" id="retryBtn">まちがえた えきだけ もういちど</button>
+    <button class="go gray" id="againBtn">さいしょに もどる</button>
+  </div>
+  <figure class="photo" id="endPhoto"></figure>
+</section>
+</div>
+
+<div id="ov" hidden><div class="ovcard" id="ovcard"></div></div>
+
+<script>
+{
+// 大聖寺 → 倶利伽羅 の順（IRいしかわ鉄道線 19駅）
+// lv: 1 やさしい（小学3年までの漢字）/ 2 ふつう（小学校の漢字）/ 3 むずかしい（中学校で習う漢字が入る）
+// ic: スタンプの絵、t: ひとこと
+const ST = [
+  ['大聖寺','だいしょうじ','Daishōji',2,'train','IRいしかわ鉄道の いちばん はしっこの えき。ここから さきは ふくいけんの「ハピラインふくい」に つながるよ。'],
+  ['加賀温泉','かがおんせん','Kagaonsen',2,'onsen','ほくりく新幹線も とまる えき。「温泉」は おんせんの こと。ちかくに おんせんが たくさん あるよ。'],
+  ['動橋','いぶりはし','Iburihashi',1,'bridge','「どうはし」じゃなくて「いぶりはし」と よむ、とっても むずかしい よみかたの えき。かんじは 3ねんせいで ならうよ。'],
+  ['粟津','あわづ','Awazu',3,'onsen','「粟」は あわ という こくもつの こと。ちかくに「あわづおんせん」が あるよ。'],
+  ['小松','こまつ','Komatsu',2,'plane','ひこうじょう（こまつ くうこう）が ある まち。ほくりく新幹線も とまるよ。'],
+  ['明峰','めいほう','Meihō',3,'mountain','「峰（ほう）」は やまの いちばん たかい ところ、という いみの かんじだよ。'],
+  ['能美根上','のみねあがり','Nomineagari',2,'sprout','のみし の えき。「能美」と「根上」、ふたつの なまえが くっついて いるよ。'],
+  ['小舞子','こまいこ','Komaiko',3,'wave','にほんかいの うみが ちかい えき。「舞」は おどる という いみの かんじ。'],
+  ['美川','みかわ','Mikawa',1,'river','おおきな かわ「てどりがわ」の ちかくに ある えき。'],
+  ['加賀笠間','かがかさま','Kaga-Kasama',3,'kasa','「笠」は あたまに かぶる「かさ」の こと。はくさんし に ある えき。'],
+  ['西松任','にしまっとう','Nishi-Mattō',2,'pine','まっとう えきの となり。「西」が つくと にしがわ という いみだね。'],
+  ['松任','まっとう','Mattō',2,'pine','はくさんし の まんなかに ある えき。「松」は まつの き。'],
+  ['野々市','ののいち','Nonoichi',1,'tulip','「々」は まえと おなじ じを くりかえす しるし。「野野市」と おなじ いみだよ。'],
+  ['西金沢','にしかなざわ','Nishi-Kanazawa',3,'train','かなざわ えきの ひとつ にしの えき。'],
+  ['金沢','かなざわ','Kanazawa',3,'gate','いしかわけんで いちばん おおきな えき。ほくりく新幹線が とまって、まえには「つづみもん」という おおきな もんが あるよ。'],
+  ['東金沢','ひがしかなざわ','Higashi-Kanazawa',3,'train','かなざわ えきの ひとつ ひがしの えき。「東」「西」の かんじ、どっちも かけるかな？'],
+  ['森本','もりもと','Morimoto',1,'trees','「森」は「木」が みっつ！ きが たくさんで「もり」だね。'],
+  ['津幡','つばた','Tsubata',3,'flag','ここで JR七尾線（ななおせん）が わかれて、のとの ほうへ はしって いくよ。「幡」は はた という いみ。'],
+  ['倶利伽羅','くりから','Kurikara',3,'mountain','とやまけんとの さかいの やまの えき。ここから さきは「あいの風とやま鉄道」に つながるよ。かんじ 4つ、いちばんの ボスえき！']
+].map(([k,r,ro,lv,ic,t],i)=>({k,r,ro,lv,ic,t,i}));
+const KZ = 14; // 金沢の位置
+const PHOTOS = [
+  {f:'photos/ir1.jpg', t:'つばたえきに とまる 521けい', by:'Toshinori baba', lic:'CC BY-SA 4.0', u:'https://commons.wikimedia.org/wiki/File:IR_Ishikawa_Railway_521_tsubata_station.JPG'},
+  {f:'photos/ir2.jpg', t:'こまいこえきに とうちゃくする 521けい', by:'Suikotei', lic:'CC BY 4.0', u:'https://commons.wikimedia.org/wiki/File:IR_Ishikawa_Kuha_520-43_at_Komaiko_Station.jpg'}
+];
+
+// ---- きろく ----
+const KEY = 'eki-kanji-ir';
+let store = {};
+try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch {}
+// むかしの形（{漢字:{ok,ng}}）も読めるようにする
+if (!store.stats){ store = {stats: store, seen: {}, sound: true}; }
+const stats = store.stats, seen = store.seen;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
+const has = s => stats[s.k] && stats[s.k].ok > 0;
+const weak = () => ST.filter(s => stats[s.k] && stats[s.k].ng > stats[s.k].ok);
+
+const CATS = {
+  all:  {name:'ぜんぶの えき', sub:'だいしょうじ〜くりから', get:()=>ST},
+  lv1:  {name:'やさしい', sub:'3ねんせい までの かんじ', get:()=>ST.filter(s=>s.lv===1), cls:'lv1'},
+  lv2:  {name:'ふつう', sub:'しょうがっこうで ならう かんじ', get:()=>ST.filter(s=>s.lv===2), cls:'lv2'},
+  lv3:  {name:'ボスえき', sub:'ちゅうがっこうの かんじが はいってる', get:()=>ST.filter(s=>s.lv===3), cls:'lv3'},
+  west: {name:'かなざわより こまつがわ', sub:'だいしょうじ〜かなざわ', get:()=>ST.slice(0,KZ+1)},
+  east: {name:'かなざわより とやまがわ', sub:'かなざわ〜くりから', get:()=>ST.slice(KZ)},
+  weak: {name:'にがてな えき', sub:'', get:weak}
+};
+
+const $ = id => document.getElementById(id);
+let cat = 'lv1', mode = 'write', order = 'line';
+let queue = [], qi = 0, okCount = 0, wrongs = [], gotNow = [], cur = null, done = new Set();
+let cells = [], history = [], guide = false, answered = false;
+
+// ---- スタンプの絵（40×28 の はこに おさまる 線） ----
+const ICON = {
+  train:'<rect x="2" y="4" width="36" height="17" rx="4"/><rect x="7" y="8" width="6" height="5"/><rect x="17" y="8" width="6" height="5"/><rect x="27" y="8" width="6" height="5"/><circle cx="10" cy="24" r="2.5"/><circle cx="30" cy="24" r="2.5"/>',
+  onsen:'<path d="M6 20 Q20 32 34 20 Z"/><path d="M13 16 q-3 -4 0 -7 q3 -3 0 -7 M20 16 q-3 -4 0 -7 q3 -3 0 -7 M27 16 q-3 -4 0 -7 q3 -3 0 -7"/>',
+  bridge:'<path d="M2 22 Q20 2 38 22 M2 22 H38 M10 22 V13 M20 22 V9 M30 22 V13"/>',
+  plane:'<path d="M3 15 H34 Q39 15 39 13 Q39 11 34 11 H3 Z M15 11 L23 2 H27 L23 11 M15 15 L23 25 H27 L23 15 M4 11 L2 5 H6 L9 11"/>',
+  mountain:'<path d="M2 26 L15 5 L22 15 L27 9 L38 26 Z M11 11 L15 13 L19 11"/>',
+  sprout:'<path d="M20 26 V12 M20 16 Q12 15 9 6 Q18 7 20 16 M20 13 Q28 12 31 4 Q22 5 20 13 M5 26 H35"/>',
+  wave:'<path d="M2 12 Q7 6 12 12 T22 12 T32 12 T40 12 M2 21 Q7 15 12 21 T22 21 T32 21 T40 21"/>',
+  river:'<path d="M9 2 Q17 9 11 15 Q5 21 13 27 M25 2 Q33 9 27 15 Q21 21 29 27"/>',
+  kasa:'<path d="M2 21 L20 4 L38 21 Q20 26 2 21 Z M14 20 Q20 28 26 20"/>',
+  pine:'<path d="M20 2 L9 13 H16 L6 22 H34 L24 13 H31 Z M20 22 V27"/>',
+  tulip:'<path d="M20 27 V14 M12 4 Q11 15 20 15 Q29 15 28 4 L24 9 L20 3 L16 9 Z M20 22 Q14 21 12 16 M20 22 Q26 21 28 16"/>',
+  gate:'<path d="M7 27 V7 M33 27 V7 M2 7 H38 M4 3 H36 M7 14 H33 M13 7 L10 27 M27 7 L30 27"/>',
+  trees:'<path d="M8 27 V19 M8 7 L3 19 H13 Z M20 27 V17 M20 2 L14 17 H26 Z M32 27 V19 M32 7 L27 19 H37 Z"/>',
+  flag:'<path d="M9 28 V2 M9 4 H33 L27 10 L33 16 H9"/>'
+};
+const INK = ['#d62f3a','#1479c0','#1f8f4e','#c2560c','#7a4b9e'];
+function stampSVG(s){
+  const c = INK[s.i % INK.length], n = s.k.length;
+  const fs = n >= 4 ? 15 : n === 3 ? 19 : 24;
+  return `<svg viewBox="0 0 100 100" aria-label="${s.k}の スタンプ"><circle cx="50" cy="50" r="46" fill="#fff" stroke="${c}" stroke-width="4"/><circle cx="50" cy="50" r="40" fill="none" stroke="${c}" stroke-width="1.5"/>`
+    + `<g transform="translate(30 13)" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${ICON[s.ic]}</g>`
+    + `<text x="50" y="${n>=4?63:65}" text-anchor="middle" font-family="Klee One,serif" font-weight="600" font-size="${fs}" fill="${c}">${s.k}</text>`
+    + `<text x="50" y="81" text-anchor="middle" font-size="8.5" font-weight="700" fill="${c}">${s.r}</text></svg>`;
+}
+// IRいしかわ鉄道ふうの 水色の電車（よこから）
+const TRAIN = `<svg viewBox="0 0 132 52" aria-hidden="true"><rect x="2" y="6" width="122" height="34" rx="6" fill="#5cc3ef" stroke="#0d5690" stroke-width="2"/><path d="M124 10 Q131 12 130 24 L130 36 Q130 40 124 40 Z" fill="#5cc3ef" stroke="#0d5690" stroke-width="2"/><rect x="2" y="28" width="128" height="5" fill="#1479c0"/>`
+  + [10,32,54,76,98].map(x=>`<rect x="${x}" y="12" width="16" height="11" rx="2" fill="#e8f7ff" stroke="#0d5690" stroke-width="1.5"/>`).join('')
+  + `<rect x="118" y="12" width="9" height="11" rx="2" fill="#1d2340"/><circle cx="127" cy="35" r="2" fill="#ffe066"/>`
+  + [16,30,96,110].map(x=>`<circle cx="${x}" cy="44" r="6" fill="#39415e"/><circle cx="${x}" cy="44" r="2" fill="#c9d3e4"/>`).join('')
+  + `<line x1="40" y1="2" x2="56" y2="6" stroke="#39415e" stroke-width="2"/><line x1="56" y1="2" x2="40" y2="6" stroke="#39415e" stroke-width="2"/></svg>`;
+
+// ---- おと（その場で つくる オリジナルの おと） ----
+let ac = null;
+function audio(){ if (!store.sound) return null; try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch { ac = null; } return ac; }
+function tone(f, t, d, type='sine', v=.18){
+  const a = audio(); if (!a) return;
+  const o = a.createOscillator(), g = a.createGain(), s = a.currentTime + t;
+  o.type = type; o.frequency.value = f; o.connect(g); g.connect(a.destination);
+  g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(v, s+.02); g.gain.exponentialRampToValueAtTime(.001, s+d);
+  o.start(s); o.stop(s+d+.05);
+}
+const sfx = {
+  ok(){ tone(880,0,.25); tone(1319,.12,.45); },
+  ng(){ tone(523,0,.3,'triangle'); tone(440,.18,.4,'triangle'); },
+  go(){ [392,440,494,587].forEach((f,i)=>tone(f,i*.11,.3,'triangle',.14)); },
+  arrive(){ [784,659,523,659,784,1047].forEach((f,i)=>tone(f,i*.16,.35,'sine',.16)); setTimeout(sfx.door, 1100); },
+  door(){ const a = audio(); if (!a) return;
+    const len = a.sampleRate*.6, b = a.createBuffer(1,len,a.sampleRate), d = b.getChannelData(0);
+    for (let i=0;i<len;i++) d[i] = (Math.random()*2-1) * (1-i/len);
+    const src = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain();
+    fl.type = 'lowpass'; fl.frequency.value = 1400; g.gain.value = .25;
+    src.buffer = b; src.connect(fl); fl.connect(g); g.connect(a.destination); src.start(); },
+  end(){ [523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i*.14,.4,'triangle',.16)); }
+};
+function sndLabel(){ $('sndBtn').textContent = store.sound ? 'おと：あり' : 'おと：なし'; }
+$('sndBtn').onclick = () => { store.sound = !store.sound; save(); sndLabel(); if (store.sound) sfx.ok(); };
+
+// ---- さいしょの がめん ----
+function photo(el, p, small){
+  el.className = 'photo' + (small ? ' small' : '');
+  el.innerHTML = `<img src="${p.f}" alt="IRいしかわ鉄道の でんしゃ"><figcaption><b>IRいしかわ鉄道 ${p.t}</b><span>しゃしん: ${p.by} / <a href="${p.u}" target="_blank" rel="noopener">${p.lic}</a></span></figcaption>`;
+}
+function route(el, hi){
+  el.innerHTML = ST.map(s => `<div class="${s.i===hi?'on':''} ${(done.has(s.k)||(hi==null&&has(s)))&&s.i!==hi?'done':''}"><i></i><span>${s.r}</span></div>`).join('');
+  if (hi != null){ const c = el.children[hi]; el.scrollLeft = c.offsetLeft - el.clientWidth/2 + c.clientWidth/2; }
+}
+function renderCats(){
+  const w = weak().length;
+  CATS.weak.sub = w ? `まちがえが おおい えき` : 'まだ ないよ';
+  if (cat === 'weak' && !w) cat = 'all';
+  $('cats').innerHTML = '';
+  for (const [k,c] of Object.entries(CATS)){
+    const list = c.get(), got = list.filter(has).length;
+    const b = document.createElement('button');
+    b.className = 'choice ' + (c.cls || ''); b.setAttribute('aria-pressed', k===cat);
+    b.disabled = !list.length;
+    b.innerHTML = `<b>${c.name}</b><span>${c.sub}</span><span>${list.length}えき${k!=='weak'&&list.length?` ・ スタンプ ${got}/${list.length}`:''}</span>`;
+    b.onclick = () => { cat = k; renderCats(); };
+    $('cats').appendChild(b);
+  }
+}
+function renderBook(){
+  $('bookCount').textContent = `${ST.filter(has).length} / ${ST.length}`;
+  $('book').innerHTML = ST.map(s => `<div class="slot ${has(s)?'got':''}"><div class="st">${has(s) ? stampSVG(s) : s.r}</div>`
+    + `<button class="seen" data-k="${s.k}" aria-pressed="${!!seen[s.k]}">${seen[s.k] ? '★ みたよ！' : 'ほんもの みた'}</button></div>`).join('');
+  $('book').querySelectorAll('.seen').forEach(b => b.onclick = () => {
+    const k = b.dataset.k; seen[k] = !seen[k]; if (!seen[k]) delete seen[k]; save(); renderBook();
+  });
+}
+function seg(id, set){
+  $(id).querySelectorAll('button').forEach(b => b.onclick = () => {
+    $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x===b));
+    set(b.dataset.v);
+  });
+}
+seg('modeSeg', v => mode = v);
+seg('orderSeg', v => order = v);
+
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
+const pick = a => a[Math.random()*a.length|0];
+function show(id){ ['setup','quiz','result'].forEach(s => $(s).hidden = s!==id); $('homeBtn').hidden = id==='setup'; document.body.classList.toggle('playing', id==='quiz'); scrollTo(0,0); }
+function home(){ $('ov').hidden = true; done = new Set(); renderCats(); renderBook(); route($('routeMap')); show('setup'); }
+
+function start(list){
+  queue = order==='rand' ? shuffle(list) : [...list].sort((a,b)=>a.i-b.i);
+  qi = 0; okCount = 0; wrongs = []; gotNow = []; done = new Set();
+  audio(); sfx.go();
+  show('quiz'); next();
+}
+$('startBtn').onclick = () => start(CATS[cat].get());
+
+// ---- もんだい ----
+function next(){
+  if (qi >= queue.length) return finish();
+  cur = queue[qi]; answered = false; guide = mode==='trace'; history = [];
+  $('progress').textContent = `${qi+1} / ${queue.length} えきめ`;
+  $('scoreNow').textContent = `○ ${okCount}`;
+  $('yomi').textContent = cur.r;
+  $('roma').textContent = cur.ro;
+  $('bossTag').hidden = cur.lv !== 3;
+  const p = ST[cur.i-1], n = ST[cur.i+1];
+  $('prevSt').textContent = p ? `← ${p.r}` : '';
+  $('nextSt').textContent = n ? `${n.r} →` : '';
+  $('dirNote').textContent = cur.i===KZ ? 'ほくりく新幹線 のりかえ' : (cur.i<KZ ? 'こまつ・かが ほうめん' : 'とやま ほうめん');
+  $('judge').hidden = true; $('tools').hidden = false;
+  $('hintBtn').textContent = guide ? 'お手本を けす' : 'お手本を みる';
+  route($('routeQuiz'), cur.i);
+  buildCells();
+}
+
+const LAND = matchMedia('(orientation:landscape) and (max-height:540px)');
+function buildCells(keep){
+  const box = $('cells'); const old = keep ? cells.map(c => c.strokes) : null;
+  box.innerHTML = ''; cells = [];
+  const n = cur.k.length, gap = 8;
+  const w = box.clientWidth || 600;
+  // 横向きスマホでは、駅名標の まわりの高さを実際に測って、のこりを マスに使う
+  let maxH = 170;
+  if (LAND.matches){
+    const sb = document.querySelector('.signbox'), sign = document.querySelector('.sign'), posts = document.querySelector('.posts');
+    maxH = sb.clientHeight - sign.offsetHeight - posts.offsetHeight - 6;
+  }
+  const size = Math.floor(Math.max(64, Math.min(LAND.matches ? 300 : 200, maxH, (w - gap*(n-1)) / n)));
+  const dpr = devicePixelRatio || 1;
+  [...cur.k].forEach((ch, i) => {
+    const d = document.createElement('div'); d.className = 'cell';
+    d.style.width = d.style.height = size + 'px';
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = Math.round((size-6) * dpr);
+    d.appendChild(cv); box.appendChild(d);
+    const cell = {ch, cv, ctx: cv.getContext('2d'), strokes: old ? old[i] : [], px: cv.width};
+    cells.push(cell); attach(cell, i); draw(cell);
+  });
+  // お手本の フォントが あとから とどいたら かきなおす
+  const now = cells;
+  document.fonts?.load?.(`600 40px "Klee One"`, cur.k).then(() => { if (cells === now) cells.forEach(draw); }).catch(()=>{});
+}
+
+const GLYPH_FONT = '"Klee One","UD デジタル 教科書体 N-R","UD Digi Kyokasho N-R","Yu Mincho",serif';
+function draw(c){
+  const {ctx, px} = c;
+  ctx.clearRect(0,0,px,px);
+  ctx.save(); ctx.strokeStyle = '#c9d3e4'; ctx.lineWidth = Math.max(1, px/150); ctx.setLineDash([px/30, px/30]);
+  ctx.beginPath(); ctx.moveTo(px/2,0); ctx.lineTo(px/2,px); ctx.moveTo(0,px/2); ctx.lineTo(px,px/2); ctx.stroke(); ctx.restore();
+  if (guide || answered){
+    ctx.save(); ctx.fillStyle = answered ? 'rgba(229,56,59,.35)' : 'rgba(20,121,192,.2)';
+    ctx.font = `600 ${px*0.86}px ${GLYPH_FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    // 字の じっさいの かたちの はしを はかって、マスの まんなかに おく
+    const m = ctx.measureText(c.ch);
+    const L = m.actualBoundingBoxLeft, R = m.actualBoundingBoxRight, A = m.actualBoundingBoxAscent, D = m.actualBoundingBoxDescent;
+    const ok = [L,R,A,D].every(Number.isFinite) && R+L > 0 && A+D > 0;
+    const x = ok ? px/2 - (R - L)/2 : px/2 - m.width/2, y = ok ? px/2 + (A - D)/2 : px*0.8;
+    ctx.fillText(c.ch, x, y); ctx.restore();
+  }
+  ctx.strokeStyle = '#1d2340'; ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = px/22;
+  for (const s of c.strokes){
+    // 線は 0〜1 の割合で持っているので、マスの大きさが変わっても形が残る
+    ctx.beginPath(); ctx.moveTo(s[0][0]*px, s[0][1]*px);
+    if (s.length === 1) ctx.lineTo(s[0][0]*px+0.1, s[0][1]*px);
+    for (let j=1;j<s.length;j++) ctx.lineTo(s[j][0]*px, s[j][1]*px);
+    ctx.stroke();
+  }
+}
+
+function attach(c, i){
+  let drawing = null;
+  const pos = e => { const r = c.cv.getBoundingClientRect(); return [(e.clientX-r.left)/r.width, (e.clientY-r.top)/r.height]; };
+  c.cv.addEventListener('pointerdown', e => {
+    if (answered) return;
+    e.preventDefault(); try { c.cv.setPointerCapture(e.pointerId); } catch {}
+    drawing = [pos(e)]; c.strokes.push(drawing); history.push(i); draw(c);
+  });
+  c.cv.addEventListener('pointermove', e => {
+    if (!drawing) return;
+    const co = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    for (const ev of (co.length ? co : [e])) drawing.push(pos(ev));
+    draw(c);
+  });
+  const end = () => drawing = null;
+  c.cv.addEventListener('pointerup', end); c.cv.addEventListener('pointercancel', end);
+  // iPhone/iPad の長おし（文字選択・虫めがね・メニュー）を止める
+  for (const t of ['touchstart','touchmove']) c.cv.addEventListener(t, e => e.preventDefault(), {passive:false});
+  c.cv.addEventListener('contextmenu', e => e.preventDefault());
+}
+// 練習中は文字の選択そのものをさせない
+document.addEventListener('selectstart', e => { if (document.body.classList.contains('playing')) e.preventDefault(); });
+
+$('undoBtn').onclick = () => { const i = history.pop(); if (i===undefined) return; cells[i].strokes.pop(); draw(cells[i]); };
+$('clearBtn').onclick = () => { history = []; cells.forEach(c => { c.strokes = []; draw(c); }); };
+$('hintBtn').onclick = () => { guide = !guide; $('hintBtn').textContent = guide ? 'お手本を けす' : 'お手本を みる'; cells.forEach(draw); };
+$('answerBtn').onclick = () => {
+  answered = true; cells.forEach(draw);
+  $('ansText').textContent = cur.k;
+  $('tools').hidden = true; $('judge').hidden = false;
+  $('judge').scrollIntoView({behavior:'smooth', block:'nearest'});
+};
+
+// ---- ○△ のあと：スタンプ・ほめことば・ひとこと → 電車で つぎの えきへ ----
+const PRAISE = ['すごい！','かんぺき！','うんてんし みたい！','その ちょうし！','じょうずに かけたね！','はなまる！','かっこいい じ だね！'];
+const CHEER = ['おしい！ つぎは きっと かけるよ','だいじょうぶ！ もういちど れんしゅう しよう','にがてな えきに いれておくね。また あおう！'];
+function judge(ok){
+  const s = stats[cur.k] ||= {ok:0, ng:0};
+  const first = ok && !s.ok;
+  ok ? s.ok++ : s.ng++; save();
+  done.add(cur.k);
+  if (ok){ okCount++; gotNow.push(cur); sfx.ok(); } else { wrongs.push(cur); sfx.ng(); }
+  const last = qi + 1 >= queue.length;
+  const praise = ok ? (cur.lv===3 ? 'ボスえき クリア！' : pick(PRAISE)) : pick(CHEER);
+  $('ovcard').className = 'ovcard';
+  $('ovcard').innerHTML = `<div class="ovtop">${ok ? `<div class="ovstamp">${stampSVG(cur)}</div>` : '<div class="oops">△</div>'}</div>`
+    + `<div class="praise ${ok?'':'soft'}">${praise}</div>`
+    + (ok ? `<div><span class="newst">${first ? 'あたらしい スタンプ ゲット！' : 'スタンプ もう もってるね'}</span></div>` : '')
+    + `<p class="trivia"><b>${cur.k}（${cur.r}）</b><br>${cur.t}</p>`
+    + `<button class="go" id="departBtn">${last ? 'しゅうてんへ しゅっぱつ！' : 'つぎの えきへ しゅっぱつ！'}</button>`;
+  $('ov').hidden = false;
+  $('departBtn').focus();
+  $('departBtn').onclick = () => ride(cur, last ? null : queue[qi+1]);
+}
+function ride(from, to){
+  sfx.go();
+  const toName = to ? to.r : 'しゅうてん';
+  $('ovcard').className = 'ovcard riding';
+  $('ovcard').innerHTML = `<div class="nexttxt">${to ? `つぎは ${to.r}` : 'まもなく しゅうてん です'}</div>`
+    + `<div class="track" id="track"><div class="rail"></div><div class="tr">${TRAIN}</div><span class="from">${from.r}</span><span class="to">${toName}</span></div>`;
+  const tr = $('track');
+  const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  requestAnimationFrame(() => requestAnimationFrame(() => tr.classList.add('run')));
+  setTimeout(() => {
+    to ? sfx.arrive() : sfx.end();
+    setTimeout(() => { $('ov').hidden = true; qi++; next(); }, to ? 900 : 600);
+  }, reduce ? 300 : 1700);
+}
+$('okBtn').onclick = () => judge(true);
+$('ngBtn').onclick = () => judge(false);
+
+// ---- しゅうてん ----
+function finish(){
+  show('result');
+  const all = okCount === queue.length;
+  $('endTrain').innerHTML = TRAIN;
+  $('endMsg').textContent = `${queue[queue.length-1].r} に とうちゃく！ おつかれさま`;
+  $('perfect').hidden = !all;
+  $('scoreLine').textContent = `${queue.length}えき ちゅう ${okCount}えき ○`;
+  $('gotBox').hidden = !gotNow.length;
+  $('gotList').innerHTML = gotNow.map(stampSVG).join('');
+  $('wrongBox').hidden = $('retryBtn').hidden = !wrongs.length;
+  $('wrongList').innerHTML = wrongs.map(s => `<span><ruby>${s.k}<rt>${s.r}</rt></ruby></span>`).join('');
+  photo($('endPhoto'), PHOTOS[1], true);
+  if (all) sfx.end();
+}
+$('retryBtn').onclick = () => start(wrongs);
+$('againBtn').onclick = $('homeBtn').onclick = $('quitBtn').onclick = home;
+// 向きや大きさが変わったら、書いた線をのこしたままマスを作りなおす
+let rt = null;
+const onResize = () => { clearTimeout(rt); rt = setTimeout(() => { if (!$('quiz').hidden && cur) buildCells(true); }, 150); };
+addEventListener('resize', onResize);
+LAND.addEventListener('change', onResize);
+
+photo($('heroPhoto'), PHOTOS[0]);
+sndLabel();
+home();
+}
+</script>
+<script>/* ホーム画面アプリなどで、ほぞんデータを けさないよう ブラウザに たのむ */try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}</script>
+</body>
+</html>

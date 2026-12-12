@@ -1,0 +1,5 @@
+/* tools/make_fonts.py で作成。フォントは SIL Open Font License（OFL.txt をみてください）*/
+@font-face{font-family:'M PLUS Rounded 1c';font-style:normal;font-weight:500;font-display:swap;src:url(mplusrounded1c-500.woff2) format('woff2')}
+@font-face{font-family:'M PLUS Rounded 1c';font-style:normal;font-weight:800;font-display:swap;src:url(mplusrounded1c-800.woff2) format('woff2')}
+@font-face{font-family:'Zen Maru Gothic';font-style:normal;font-weight:500;font-display:swap;src:url(zenmarugothic-500.woff2) format('woff2')}
+@font-face{font-family:'Zen Maru Gothic';font-style:normal;font-weight:700;font-display:swap;src:url(zenmarugothic-700.woff2) format('woff2')}

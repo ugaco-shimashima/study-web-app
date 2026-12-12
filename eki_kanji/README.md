@@ -5,7 +5,7 @@ IRいしかわ鉄道線（大聖寺〜倶利伽羅、19駅）の駅名標に、�
 - `index.html` … アプリ本体
 - `photos/` … IRいしかわ鉄道の電車の写真2枚（`norimono_sansu/photos` と同じもの）
 
-公開版: https://claude.ai/artifact/Dn97VW3geZ9dhSbAYfBRYT
+公開版: https://ugaco-shimashima.github.io/study-web-app/eki_kanji/
 
 ## 写真について
 

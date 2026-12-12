@@ -6,7 +6,7 @@
 - `photos/` … スタンプすごろくの写真カード10枚
 - `photos/meta.json` … 各写真の撮影者・ライセンス・出典ページ
 
-公開版: https://claude.ai/artifact/Wj9LGyHEgychKmkJawnsTB
+公開版: https://ugaco-shimashima.github.io/study-web-app/norimono_sansu/
 
 ## 写真について
 
